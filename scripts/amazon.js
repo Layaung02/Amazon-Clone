@@ -1,4 +1,4 @@
-console.log("Amazon script loaded");
+import { cart } from "../data/cart.js";
 
 let productsHTML = "";
 
