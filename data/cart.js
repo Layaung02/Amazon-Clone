@@ -1,19 +1,17 @@
-export let cart = JSON.parse(localStorage.getItem("cart"));
+const savedCart = JSON.parse(localStorage.getItem("cart"));
 
-if (!cart) {
-  cart = [
-    {
-      productId: "e43638ce-6aa0-4b85-b27f-e1d07eb678c6",
-      quantity: 2,
-      deliveryOptionsId: "1",
-    },
-    {
-      productId: "15b6fc6f-327a-4ec4-896f-486349e85a3d",
-      quantity: 2,
-      deliveryOptionsId: "2",
-    },
-  ];
-}
+export let cart = savedCart || [
+  {
+    productId: "e43638ce-6aa0-4b85-b27f-e1d07eb678c6",
+    quantity: 2,
+    deliveryOptionId: "1",
+  },
+  {
+    productId: "15b6fc6f-327a-4ec4-896f-486349e85a3d",
+    quantity: 2,
+    deliveryOptionId: "2",
+  },
+];
 
 function saveToStorage() {
   localStorage.setItem("cart", JSON.stringify(cart));
@@ -21,6 +19,7 @@ function saveToStorage() {
 
 export function addToCart(productId) {
   let matchingItem;
+
   cart.forEach((cartItem) => {
     if (productId === cartItem.productId) {
       matchingItem = cartItem;
@@ -33,7 +32,7 @@ export function addToCart(productId) {
     cart.push({
       productId: productId,
       quantity: 1,
-      deliveryOptionsId: "1",
+      deliveryOptionId: "1",
     });
   }
 
@@ -54,13 +53,16 @@ export function removeFromCart(productId) {
 }
 
 export function updateDeliveryOption(productId, deliveryOptionId) {
-  let matchingItem;
-  cart.forEach((cartItem) => {
-    if (productId === cartItem.productId) {
-      matchingItem = cartItem;
-    }
+  const matchingItem = cart.find((cartItem) => {
+    return cartItem.productId === productId;
   });
 
-  matchingItem.deliveryOptionsId = deliveryOptionId;
+  if (!matchingItem) {
+    console.error("Cart item not found:", productId);
+    return;
+  }
+
+  matchingItem.deliveryOptionId = deliveryOptionId;
+
   saveToStorage();
 }
