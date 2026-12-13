@@ -1,33 +1,33 @@
 import { cart, removeFromCart, updateDeliveryOption } from "../../data/cart.js";
 
-import { products } from "../../data/products.js";
+import { getProduct } from "../../data/products.js";
+
 import { formatCurrency } from "../utils/money.js";
-import { deliveryOptions } from "../../data/deliveryOptions.js";
+
+import {
+  deliveryOptions,
+  getDeliveryOption,
+} from "../../data/deliveryOptions.js";
 
 import dayjs from "https://unpkg.com/supersimpledev@8.5.0/dayjs/esm/index.js";
 
 export function renderOrderSummary() {
-  // Reset HTML every time we render
   let cartSummaryHTML = "";
 
   cart.forEach((cartItem) => {
     const productId = cartItem.productId;
 
-    // Find matching product
-    const matchingProduct = products.find((product) => {
-      return product.id === productId;
-    });
+    // Find product
+    const matchingProduct = getProduct(productId);
 
     if (!matchingProduct) {
       console.error("Product not found:", productId);
       return;
     }
 
-    // Find selected delivery option
+    // Find delivery option using deliveryOptionId
     const selectedDeliveryOption =
-      deliveryOptions.find((deliveryOption) => {
-        return deliveryOption.id === cartItem.deliveryOptionId;
-      }) || deliveryOptions[0];
+      getDeliveryOption(cartItem.deliveryOptionId) || deliveryOptions[0];
 
     // Calculate delivery date
     const today = dayjs();
@@ -96,10 +96,9 @@ export function renderOrderSummary() {
     `;
   });
 
-  // Display cart summary
   document.querySelector(".js-order-summary").innerHTML = cartSummaryHTML;
 
-  // Delete product functionality
+  // Delete product
   document.querySelectorAll(".js-delete-link").forEach((link) => {
     link.addEventListener("click", () => {
       const productId = link.dataset.productId;
@@ -110,7 +109,7 @@ export function renderOrderSummary() {
     });
   });
 
-  // Update delivery option functionality
+  // Update delivery option
   document.querySelectorAll(".js-delivery-option").forEach((element) => {
     element.addEventListener("click", () => {
       const { productId, deliveryOptionId } = element.dataset;
@@ -122,11 +121,9 @@ export function renderOrderSummary() {
   });
 }
 
-// Generate delivery options HTML
+// Generate delivery options
 function deliveryOptionsHTML(matchingProduct, cartItem) {
   let html = "";
-
-  const selectedDeliveryOptionId = cartItem.deliveryOptionId;
 
   deliveryOptions.forEach((deliveryOption) => {
     const today = dayjs();
@@ -140,7 +137,7 @@ function deliveryOptionsHTML(matchingProduct, cartItem) {
         ? "FREE"
         : `$${formatCurrency(deliveryOption.priceCents)}`;
 
-    const isChecked = deliveryOption.id === selectedDeliveryOptionId;
+    const isChecked = deliveryOption.id === cartItem.deliveryOptionId;
 
     html += `
       <div
