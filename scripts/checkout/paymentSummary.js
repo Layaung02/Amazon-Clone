@@ -10,6 +10,7 @@ export function renderPaymentSummary() {
   let productPriceCents = 0;
   let shippingPriceCents = 0;
 
+  // Calculate product prices and shipping costs
   cart.forEach((cartItem) => {
     const product = getProduct(cartItem.productId);
 
@@ -26,35 +27,52 @@ export function renderPaymentSummary() {
     shippingPriceCents += deliveryOption.priceCents;
   });
 
-  const totalBeforeTazCents = productPriceCents + shippingPriceCents;
-  const taxCents = totalBeforeTazCents * 0.1;
-  const totalCents = totalBeforeTazCents + taxCents;
+  // Calculate payment summary
+  const totalBeforeTaxCents = productPriceCents + shippingPriceCents;
 
+  const taxCents = totalBeforeTaxCents * 0.1;
+
+  const totalCents = totalBeforeTaxCents + taxCents;
+
+  // Generate HTML
   const paymentSummaryHTML = `
-  <div class="payment-summary-title">Order Summary</div>
+    <div class="payment-summary-title">
+      Order Summary
+    </div>
+
     <div class="payment-summary-row">
-      <div>Items (3):</div>
-      <div class="payment-summary-money">$${formatCurrency(productPriceCents)}</div>
+      <div>Items (${cart.reduce((total, item) => total + item.quantity, 0)}):</div>
+      <div class="payment-summary-money">
+        $${formatCurrency(productPriceCents)}
+      </div>
     </div>
 
     <div class="payment-summary-row">
       <div>Shipping &amp; handling:</div>
-      <div class="payment-summary-money">$${formatCurrency(shippingPriceCents)}</div>
+      <div class="payment-summary-money">
+        $${formatCurrency(shippingPriceCents)}
+      </div>
     </div>
 
     <div class="payment-summary-row subtotal-row">
       <div>Total before tax:</div>
-      <div class="payment-summary-money">$${formatCurrency(totalBeforeTax)}/div>
+      <div class="payment-summary-money">
+        $${formatCurrency(totalBeforeTaxCents)}
+      </div>
     </div>
 
     <div class="payment-summary-row">
       <div>Estimated tax (10%):</div>
-      <div class="payment-summary-money">$${formatCurrency(totalCents)}</div>
+      <div class="payment-summary-money">
+        $${formatCurrency(taxCents)}
+      </div>
     </div>
 
     <div class="payment-summary-row total-row">
       <div>Order total:</div>
-      <div class="payment-summary-money">$52.51</div>
+      <div class="payment-summary-money">
+        $${formatCurrency(totalCents)}
+      </div>
     </div>
 
     <button class="place-order-button button-primary">

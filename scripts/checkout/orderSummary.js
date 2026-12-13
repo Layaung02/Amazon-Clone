@@ -10,6 +10,7 @@ import {
 } from "../../data/deliveryOptions.js";
 
 import dayjs from "https://unpkg.com/supersimpledev@8.5.0/dayjs/esm/index.js";
+import { renderPaymentSummary } from "./paymentSummary.js";
 
 export function renderOrderSummary() {
   let cartSummaryHTML = "";
@@ -104,11 +105,12 @@ export function renderOrderSummary() {
       const productId = link.dataset.productId;
 
       removeFromCart(productId);
-
       renderOrderSummary();
+      renderPaymentSummary();
     });
   });
 
+  // Update delivery option
   // Update delivery option
   document.querySelectorAll(".js-delivery-option").forEach((element) => {
     element.addEventListener("click", () => {
@@ -117,6 +119,7 @@ export function renderOrderSummary() {
       updateDeliveryOption(productId, deliveryOptionId);
 
       renderOrderSummary();
+      renderPaymentSummary();
     });
   });
 }
